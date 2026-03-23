@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midterm Quiz Review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          boxShadow: { soft: '0 12px 40px rgba(15, 23, 42, 0.08)' },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .choice-card input:checked + span { border-color: rgb(15 23 42); background: rgb(248 250 252); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <div class="min-h-screen">
+    <header class="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Canvas Midterm Review</p>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Practice quiz built from your saved Canvas quizzes</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shuffleBtn" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Shuffle questions: Off</button>
+          <button id="resetBtn" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Reset</button>
+          <button id="submitTopBtn" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Score quiz</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <section class="grid gap-4 md:grid-cols-[1.25fr_0.75fr] mb-8">
+        <div class="rounded-3xl bg-white p-6 shadow-soft border border-slate-200">
+          <h2 class="text-xl font-bold mb-3">How this works</h2>
+          <div class="space-y-2 text-sm sm:text-base text-slate-700">
+            <p>This page uses the exact question wording and answer choices extracted from the saved Canvas quiz files in your ZIP.</p>
+            <p>It supports true/false, multiple choice, and multi-select questions, then scores everything at the end.</p>
+            <p>Use <span class="font-semibold">Shuffle questions</span> before you start if you want randomized order.</p>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-white p-6 shadow-soft border border-slate-200">
+          <h2 class="text-xl font-bold mb-3">Score panel</h2>
+          <div id="scorePanel" class="space-y-3">
+            <p class="text-slate-600 text-sm">No score yet. Answer the questions and press <span class="font-semibold">Score quiz</span>.</p>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                <div class="text-slate-500">Questions</div>
+                <div id="totalCount" class="text-2xl font-bold mt-1"></div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                <div class="text-slate-500">Answered</div>
+                <div id="answeredCount" class="text-2xl font-bold mt-1">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <form id="quizForm" class="space-y-5"></form>
+
+      <div class="mt-8 flex flex-wrap gap-3 justify-center pb-8">
+        <button id="submitBottomBtn" class="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800" type="button">Score quiz</button>
+        <button id="reviewTopBtn" class="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold hover:bg-slate-50" type="button">Jump to results</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": "w1q1", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 1", "type": "tf", "text": "The primary goal of management consulting is to improve organizational performance and increase business value.", "choices": ["True", "False"], "correct": [0]}, {"id": "w1q2", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 2", "type": "tf", "text": "Consultants are generally expected to only provide advice and not to implement solutions.", "choices": ["True", "False"], "correct": [1]}, {"id": "w1q3", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 3", "type": "multi", "text": "Which of the following are key drivers behind the growth of the management consulting industry? (Select all that apply)", "choices": ["Globalization", "Tech revolution", "Outsourcing trend", "Economic downturn"], "correct": [0, 1, 2]}, {"id": "w1q4", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 4", "type": "multi", "text": "Which of the following statements about the “Big 4” firms is true? (Select all that apply)", "choices": ["They started as accounting firms.", "They branched out into management consulting.", "They focus exclusively on advisory work.", "Their fees are typically lower than those of strategy houses."], "correct": [0, 1, 3]}, {"id": "w1q5", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 5", "type": "single", "text": "What is the most significant challenge strategy houses like McKinsey face when it comes to implementation work?", "choices": ["Lack of project management skills", "High fee rates", "Low market demand for implementation services", "Limited client base", "Shortage of consultants"], "correct": [1]}, {"id": "w1q6", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 6", "type": "single", "text": "What is a key characteristic of specialist consulting firms?", "choices": ["They compete directly with the Big 4 in all areas.", "They always focus on high-fee, large clients.", "They often appeal to clients because of their smaller, independent nature.", "They are always part of larger tech companies.", "They avoid offering specialized services."], "correct": [2]}, {"id": "w1q7", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 7", "type": "single", "text": "Which of the following is NOT one of Fayol’s four functions of management?", "choices": ["Planning", "Organizing", "Risk management", "Controlling", "Influencing (Leading)"], "correct": [2]}, {"id": "w1q8", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 8", "type": "single", "text": "What is one of the most common reasons companies fail?", "choices": ["Overstaffing", "Poor cash management", "Too much focus on technology", "Too much innovation", "High employee turnover"], "correct": [1]}, {"id": "w1q9", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 9", "type": "tf", "text": "The responses from Ai should always be used without checking them with another source or tool.", "choices": ["True", "False"], "correct": [1]}, {"id": "w1q10", "quizTitle": "Week 1 Consulting 101 - Deadline Sunday 1 February, 11.59pm", "name": "Question 10", "type": "tf", "text": "One binary (and simple) way to divide up the management consulting sector is into \"advisory\" and \"delivery (implementation)\".", "choices": ["True", "False"], "correct": [0]}, {"id": "w2q1", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 1", "type": "tf", "text": "True or False: Henri Fayol’s four functions of management are planning, organizing, influencing (sometimes called leading), and controlling.", "choices": ["True", "False"], "correct": [0]}, {"id": "w2q2", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 2", "type": "tf", "text": "True or False: The “Crisis of Autonomy” occurs during the Creativity phase of Greiner’s Growth Model.", "choices": ["True", "False"], "correct": [1]}, {"id": "w2q3", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 3", "type": "single", "text": "Which of the following is NOT a reason clients hire consultants according to research?", "choices": ["For information collection and analysis", "For specific technical expertise", "To reduce their employee count", "To increase organizational bureaucracy", "For an objective perspective"], "correct": [3]}, {"id": "w2q4", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 4", "type": "multi", "text": "\"Realized\" strategy is a combination of which types of strategy?", "choices": ["Deliberate", "Corporate", "Business", "Emergent", "Collaboration"], "correct": [0, 3]}, {"id": "w2q5", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 5", "type": "multi", "text": "Multiple answer: Which of the following are considered primary activities in Porter’s Value Chain?", "choices": ["Inbound Logistics", "Operations", "Outbound Logistics", "Marketing and Sales", "Human Resource Management"], "correct": [0, 1, 2, 3]}, {"id": "w2q6", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 6", "type": "tf", "text": "During a generic project lifecycle, the project initiation and scoping phase is right at the end.", "choices": ["True", "False"], "correct": [1]}, {"id": "w2q7", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 7", "type": "single", "text": "What is the primary focus of the “Coordination” phase in Greiner’s Growth Model?", "choices": ["Increasing product sales", "Developing new market strategies", "Implementing formal systems for coordination", "Promoting innovation", "Reducing costs"], "correct": [2]}, {"id": "w2q8", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 8", "type": "multi", "text": "Multiple answer: Which levels of strategy are considered a part of the so-called \"hierarchy of strategies\"? (Clue: these were mentioned in the class presentation)", "choices": ["Corporate Strategy", "Business Unit Strategy", "Functional Strategy (also \"team\" strategy)", "Product Strategy", "Market Entry Strategy"], "correct": [0, 1, 2]}, {"id": "w2q9", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 9", "type": "single", "text": "What does Porter’s Value Chain primarily help organizations to identify?", "choices": ["Market trends", "Employee productivity", "Supplier efficiency", "Areas of the organization’s competitive advantage", "Customer satisfaction"], "correct": [3]}, {"id": "w2q10", "quizTitle": "Week 2 Consulting Projects Quiz - Deadline Sunday 8 February, 11.59pm", "name": "Question 10", "type": "multi", "text": "There are a number of project archetypes that are typical found in management consulting - please select all that apply.", "choices": ["Grow", "Optimize", "Transform", "Protect", "Execute & Enable"], "correct": [0, 1, 2, 3, 4]}, {"id": "w3q1", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 1", "type": "tf", "text": "True/False: The PESTEL framework is designed to analyze both internal and external factors impacting an organization.", "choices": ["True", "False"], "correct": [1]}, {"id": "w3q2", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 2", "type": "tf", "text": "True/False: According to Porter’s Five Forces Model, the threat of substitute products does not relate to the situation between two direct competitors but to substitutes developed by organizations in different sectors.", "choices": ["True", "False"], "correct": [0]}, {"id": "w3q3", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 3", "type": "multi", "text": "Which of the following categories of macro trend are specifically referred to and analyzed within the PESTEL framework? (Select all that apply)", "choices": ["Social", "Technological", "Financial", "Political"], "correct": [0, 1, 3]}, {"id": "w3q4", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 4", "type": "multi", "text": "Which element(s) is/are NOT part of Porter’s Five Forces Model? (Select all that apply)", "choices": ["Threat of New Entrants", "Bargaining Power of Buyers", "Core Competencies", "Industry Rivalry"], "correct": [2]}, {"id": "w3q5", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 5", "type": "single", "text": "What is the primary focus of the Resource-Based Model?", "choices": ["Market trends and competition", "External economic conditions", "Internal resources and capabilities", "Technological innovations", "Political factors"], "correct": [2]}, {"id": "w3q6", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 6", "type": "single", "text": "Which of the following is NOT a component of the Business Model Canvas?", "choices": ["Revenue Streams", "Value Proposition", "Channels", "Core Competencies", "Key Partnerships"], "correct": [3]}, {"id": "w3q7", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 7", "type": "single", "text": "In the VRIO framework, which factor assesses whether a capability is hard for competitors to duplicate?", "choices": ["Value", "Inimitability", "Rarity", "Organization", "Alignment"], "correct": [1]}, {"id": "w3q8", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 8", "type": "single", "text": "What does the “Threat of New Entrants” in Porter’s Five Forces Model primarily depend on?", "choices": ["Bargaining power of buyers", "Substitutability of products", "Barriers to entry and expected retaliation", "Government regulations", "Market growth rate"], "correct": [2]}, {"id": "w3q9", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 9", "type": "single", "text": "Which of the following statements best describes a strategic group map?", "choices": ["A tool for analyzing internal resources", "A method to outline business model elements", "A way to identify companies in an industry sector with similar strategies", "A guide for creating PESTEL analyses", "A process to evaluate buyer-supplier power dynamics"], "correct": [2]}, {"id": "w3q10", "quizTitle": "Week 3 Organization Analysis and Tools - Deadline Sunday 15 February, 11.59pm", "name": "Question 10", "type": "single", "text": "What is a key purpose of PESTEL analysis?", "choices": ["Identifying market competitors", "Creating strategic group maps", "Evaluating internal strengths and weaknesses", "Assessing specific opportunities and risks that might emerge from macro trends", "Outlining the VRIO framework results"], "correct": [3]}, {"id": "w4q1", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 1", "type": "tf", "text": "The hypothesis approach to problem-solving focuses on gathering all possible information before making an educated guess.", "choices": ["True", "False"], "correct": [0]}, {"id": "w4q2", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 2", "type": "tf", "text": "The 4S Method for problem-solving includes the following steps: State the Problem, Structure the Problem, Solve the Problem, and Sell the Solution.", "choices": ["True", "False"], "correct": [0]}, {"id": "w4q3", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 3", "type": "single", "text": "Which of the following is a key stage in the hypothesis-based problem-solving approach?", "choices": ["Identifying stakeholders", "Doing a Porter's Five Forces Analysis", "Problem Formulation", "Financial assessment", "Feedback collection"], "correct": [2]}, {"id": "w4q4", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 4", "type": "single", "text": "What is the main focus of MECE (Mutually Exclusive and Collectively Exhaustive)?", "choices": ["Ensuring problems are solved using quantitative data", "Breaking down a problem into overlapping categories", "Developing alternative solutions", "Structuring problems with distinct, non-overlapping categories that cover all aspects", "Combining different frameworks for problem analysis"], "correct": [3]}, {"id": "w4q5", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 5", "type": "single", "text": "Which of the following is NOT one of the five ways to structure a problem mentioned in the \"5 Ways to Stucture a Problem\" video?", "choices": ["Framework", "SWOT Analysis", "Organizational Breakdown", "Process", "Dichotomy"], "correct": [1]}, {"id": "w4q6", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 6", "type": "single", "text": "Which order of presenting information does The Pyramid Principle emphasize?", "choices": ["Data first, arguments next, conclusion at the end", "Main point or conclusion first, then supporting arguments, and data last", "Arguments first, data next, and conclusion last", "Presenting all evidence before stating the conclusion", "No specific order is emphasized"], "correct": [1]}, {"id": "w4q7", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 7", "type": "single", "text": "Which of the following methods is particularly useful for problems involving multiple qualitative elements?", "choices": ["Formula", "Framework", "Dichotomy", "Return on Investment"], "correct": [1]}, {"id": "w4q8", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 8", "type": "single", "text": "In the 4S Method for problem-solving, which step involves persuading decision-makers to implement the proposed solution?", "choices": ["State the Problem", "Structure the Problem", "Solve the Problem", "Sell the Solution", "Present the Data"], "correct": [3]}, {"id": "w4q9", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 9", "type": "multi", "text": "Which of the following methods is most suitable for breaking down problems with a quantitative nature?", "choices": ["Framework", "Formula", "Organizational Breakdown", "Dichotomy"], "correct": [1]}, {"id": "w4q10", "quizTitle": "Week 4 Consulting Skills - Deadline Sunday 08 March, 11.59pm", "name": "Question 10", "type": "single", "text": "What is a key factor in successful relationship building and communication in consulting?", "choices": ["Using quantitative data extensively", "Following a strict hierarchical structure", "Implementing the gap analysis first", "Building rapport and trust through effective communication", "Relying solely on written communication"], "correct": [3]}];
+
+    const state = {
+      shuffle: false,
+      submitted: false,
+      questions: [...QUESTIONS],
+    };
+
+    const quizForm = document.getElementById('quizForm');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const submitTopBtn = document.getElementById('submitTopBtn');
+    const submitBottomBtn = document.getElementById('submitBottomBtn');
+    const reviewTopBtn = document.getElementById('reviewTopBtn');
+    const totalCount = document.getElementById('totalCount');
+    const answeredCount = document.getElementById('answeredCount');
+    const scorePanel = document.getElementById('scorePanel');
+
+    totalCount.textContent = QUESTIONS.length;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function render() {
+      const questions = state.shuffle ? shuffleArray(QUESTIONS) : [...QUESTIONS];
+      state.questions = questions;
+      state.submitted = false;
+      quizForm.innerHTML = questions.map((q, index) => {
+        const inputType = q.type === 'multi' ? 'checkbox' : 'radio';
+        const helper = q.type === 'multi'
+          ? 'Select all that apply.'
+          : q.type === 'tf'
+            ? 'Choose True or False.'
+            : 'Choose one answer.';
+
+        const choicesHtml = q.choices.map((choice, choiceIndex) => `
+          <label class="choice-card block cursor-pointer">
+            <input
+              class="peer sr-only"
+              type="${inputType}"
+              name="${q.id}${q.type === 'multi' ? '[]' : ''}"
+              value="${choiceIndex}"
+            />
+            <span class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-slate-400">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold text-slate-600">${String.fromCharCode(65 + choiceIndex)}</span>
+              <span class="text-sm sm:text-base text-slate-800">${escapeHtml(choice)}</span>
+            </span>
+          </label>
+        `).join('');
+
+        return `
+          <section class="question-card rounded-3xl bg-white p-6 shadow-soft border border-slate-200" data-question-id="${q.id}">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Question ${index + 1} · ${escapeHtml(q.quizTitle)}</p>
+                <h3 class="mt-2 text-lg font-semibold leading-snug">${escapeHtml(q.text)}</h3>
+              </div>
+              <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 whitespace-nowrap">${helper}</span>
+            </div>
+            <div class="space-y-3">${choicesHtml}</div>
+            <div class="result-slot mt-4"></div>
+          </section>
+        `;
+      }).join('');
+
+      attachInputListeners();
+      updateAnsweredCount();
+      resetScorePanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getSelectedIndices(question) {
+      const selector = question.type === 'multi'
+        ? `input[name="${question.id}[]"]:checked`
+        : `input[name="${question.id}"]:checked`;
+      return [...document.querySelectorAll(selector)].map(el => Number(el.value)).sort((a, b) => a - b);
+    }
+
+    function isAnswered(question) {
+      return getSelectedIndices(question).length > 0;
+    }
+
+    function updateAnsweredCount() {
+      const answered = state.questions.filter(isAnswered).length;
+      answeredCount.textContent = answered;
+    }
+
+    function attachInputListeners() {
+      document.querySelectorAll('#quizForm input').forEach(input => {
+        input.addEventListener('change', updateAnsweredCount);
+      });
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      return a.every((value, index) => value === b[index]);
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      let answered = 0;
+
+      state.questions.forEach(question => {
+        const selected = getSelectedIndices(question);
+        const correct = [...question.correct].sort((a, b) => a - b);
+        const card = document.querySelector(`[data-question-id="${question.id}"]`);
+        const resultSlot = card.querySelector('.result-slot');
+
+        const hasAnswer = selected.length > 0;
+        if (hasAnswer) answered += 1;
+
+        const correctText = correct.map(index => question.choices[index]).join('; ');
+        const userText = selected.length ? selected.map(index => question.choices[index]).join('; ') : 'No answer selected';
+        const isCorrect = arraysEqual(selected, correct);
+
+        if (isCorrect) score += 1;
+
+        card.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-50/40', 'bg-rose-50/40');
+        card.classList.add(isCorrect ? 'border-emerald-400' : 'border-rose-400');
+        card.classList.add(isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40');
+
+        resultSlot.innerHTML = `
+          <div class="rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'} p-4">
+            <div class="font-semibold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">${isCorrect ? 'Correct' : 'Incorrect'}</div>
+            <div class="mt-2 text-sm text-slate-700"><span class="font-semibold">Your answer:</span> ${escapeHtml(userText)}</div>
+            <div class="mt-1 text-sm text-slate-700"><span class="font-semibold">Correct answer:</span> ${escapeHtml(correctText)}</div>
+          </div>
+        `;
+      });
+
+      state.submitted = true;
+      const percent = Math.round((score / state.questions.length) * 100);
+      scorePanel.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Results</p>
+            <h2 class="mt-1 text-2xl font-bold">${score} / ${state.questions.length} correct</h2>
+            <p class="mt-1 text-slate-700">You answered ${answered} questions and scored ${percent}%.</p>
+          </div>
+          <div class="h-4 overflow-hidden rounded-full bg-slate-200">
+            <div class="h-full rounded-full bg-slate-900 transition-all" style="width: ${percent}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-sm">
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+              <div class="text-slate-500">Correct</div>
+              <div class="text-2xl font-bold mt-1">${score}</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+              <div class="text-slate-500">Incorrect</div>
+              <div class="text-2xl font-bold mt-1">${state.questions.length - score}</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+              <div class="text-slate-500">Answered</div>
+              <div class="text-2xl font-bold mt-1">${answered}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('scorePanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetSelections() {
+      document.querySelectorAll('#quizForm input').forEach(input => {
+        input.checked = false;
+      });
+      document.querySelectorAll('.question-card').forEach(card => {
+        card.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-50/40', 'bg-rose-50/40');
+        const resultSlot = card.querySelector('.result-slot');
+        if (resultSlot) resultSlot.innerHTML = '';
+      });
+      state.submitted = false;
+      updateAnsweredCount();
+      resetScorePanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetScorePanel() {
+      scorePanel.innerHTML = `
+        <p class="text-slate-600 text-sm">No score yet. Answer the questions and press <span class="font-semibold">Score quiz</span>.</p>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+            <div class="text-slate-500">Questions</div>
+            <div class="text-2xl font-bold mt-1">${QUESTIONS.length}</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+            <div class="text-slate-500">Answered</div>
+            <div class="text-2xl font-bold mt-1">${state.questions.filter(isAnswered).length}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    shuffleBtn.addEventListener('click', () => {
+      state.shuffle = !state.shuffle;
+      shuffleBtn.textContent = `Shuffle questions: ${state.shuffle ? 'On' : 'Off'}`;
+      render();
+    });
+
+    resetBtn.addEventListener('click', resetSelections);
+    submitTopBtn.addEventListener('click', submitQuiz);
+    submitBottomBtn.addEventListener('click', submitQuiz);
+    reviewTopBtn.addEventListener('click', () => document.getElementById('scorePanel').scrollIntoView({ behavior: 'smooth' }));
+
+    render();
+  </script>
+</body>
+</html>
